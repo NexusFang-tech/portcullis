@@ -1,0 +1,185 @@
+rules:
+  # ── AWS ──────────────────────────────────────────────────────────────
+  - id: aws-access-key
+    name: AWS Access Key ID
+    severity: critical
+    pattern: '(?:^|[^A-Za-z0-9/+=])(?:AKIA|ABIA|ACCA|ASIA)[A-Z0-9]{16}(?:[^A-Za-z0-9/+=]|$)'
+    description: AWS access key IDs start with AKIA, ABIA, ACCA, or ASIA followed by 16 uppercase alphanumeric characters.
+    false_positive_filters:
+      - 'AKIAIOSFODNN7EXAMPLE'
+      - 'EXAMPLE'
+      - '<aws.access.key>'
+
+  - id: aws-secret-key
+    name: AWS Secret Access Key
+    severity: critical
+    pattern: '(?i)(?:aws_secret_access_key|aws_secret_key|secret_access_key)\s*[=:]\s*["\u0027]?([A-Za-z0-9/+=]{40})["\u0027]?'
+    entropy_threshold: 4.0
+    description: AWS secret access keys are 40-character base64 strings.
+    false_positive_filters:
+      - 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
+      - 'EXAMPLE'
+
+  # ── GitHub ───────────────────────────────────────────────────────────
+  - id: github-pat
+    name: GitHub Personal Access Token
+    severity: critical
+    pattern: '(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{36,255}'
+    description: GitHub fine-grained or classic personal access tokens.
+    false_positive_filters:
+      - 'ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+      - 'ghp_0000000000000000000000000000000000000'
+
+  - id: github-oauth
+    name: GitHub OAuth Access Token
+    severity: critical
+    pattern: 'gho_[A-Za-z0-9_]{36,255}'
+    description: GitHub OAuth access tokens.
+
+  # ── Private Keys ─────────────────────────────────────────────────────
+  - id: private-key-pem
+    name: Private Key (PEM)
+    severity: critical
+    pattern: '-----BEGIN\s+(?:RSA|DSA|EC|OPENSSH|PGP)?\s*PRIVATE\s+KEY(?:\s+BLOCK)?-----'
+    description: PEM-encoded private keys for RSA, DSA, EC, OpenSSH, or PGP.
+
+  - id: private-key-pkcs8
+    name: Private Key (PKCS8)
+    severity: critical
+    pattern: '-----BEGIN\s+ENCRYPTED?\s*PRIVATE\s+KEY-----'
+    description: PKCS8 private key blocks.
+
+  # ── Generic API Keys ────────────────────────────────────────────────
+  - id: generic-api-key
+    name: Generic API Key
+    severity: medium
+    pattern: '(?i)(?:api_key|apikey|api-key|x-api-key)\s*[=:]\s*["\u0027]?([A-Za-z0-9_\-]{20,})["\u0027]?'
+    entropy_threshold: 3.5
+    description: Generic API key patterns in configuration or source code.
+    false_positive_filters:
+      - 'your[_-]?api[_-]?key'
+      - 'insert[_-]?api[_-]?key'
+      - '<api.key>'
+      - 'xxx+'
+      - 'TODO'
+      - 'CHANGEME'
+
+  - id: generic-secret
+    name: Generic Secret
+    severity: medium
+    pattern: '(?i)(?:secret|token|password|passwd|pwd|credential)\s*[=:]\s*["\u0027]([A-Za-z0-9_\-/+=]{8,})["\u0027]'
+    entropy_threshold: 4.0
+    description: Generic secret assignments in source code or config files.
+    false_positive_filters:
+      - 'your[_-]?secret'
+      - 'insert[_-]?secret'
+      - 'TODO'
+      - 'CHANGEME'
+      - 'xxx+'
+      - 'password'
+      - 'placeholder'
+
+  # ── Passwords in Config ─────────────────────────────────────────────
+  - id: password-in-config
+    name: Password in Configuration
+    severity: high
+    pattern: '(?i)(?:password|passwd|pwd)\s*[=:]\s*["\u0027]([^\s"''\u0027]{8,})["\u0027]'
+    entropy_threshold: 3.0
+    description: Passwords found in configuration files.
+    false_positive_filters:
+      - 'your[_-]?password'
+      - 'insert[_-]?password'
+      - 'TODO'
+      - 'CHANGEME'
+      - 'xxx+'
+      - '^password$'
+      - 'placeholder'
+      - '\$\{'
+      - '\{\{'
+
+  # ── JWT Tokens ──────────────────────────────────────────────────────
+  - id: jwt-token
+    name: JWT Token
+    severity: high
+    pattern: 'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_\-]{10,}'
+    description: JSON Web Tokens with header.payload.signature structure.
+
+  # ── Slack ───────────────────────────────────────────────────────────
+  - id: slack-webhook
+    name: Slack Webhook URL
+    severity: high
+    pattern: 'https://hooks\.slack\.com/services/T[A-Z0-9]{8,}/B[A-Z0-9]{8,}/[A-Za-z0-9]{24}'
+    description: Slack incoming webhook URLs.
+
+  - id: slack-bot-token
+    name: Slack Bot Token
+    severity: critical
+    pattern: 'xoxb-[0-9]{10,}-[0-9]{10,}-[A-Za-z0-9]{24}'
+    description: Slack bot user OAuth tokens.
+
+  - id: slack-user-token
+    name: Slack User Token
+    severity: critical
+    pattern: 'xoxp-[0-9]{10,}-[0-9]{10,}-[0-9]{10,}-[a-f0-9]{32}'
+    description: Slack user OAuth tokens.
+
+  # ── Database Connection Strings ─────────────────────────────────────
+  - id: database-url
+    name: Database Connection String
+    severity: high
+    pattern: '(?i)(?:mongodb(?:\+srv)?|postgres(?:ql)?|mysql|mssql|redis|amqp)://[^\s"''\u0027<>]{10,}'
+    description: Database connection URIs with potential embedded credentials.
+    false_positive_filters:
+      - 'localhost'
+      - '127\.0\.0\.1'
+      - 'example\.com'
+      - 'username:password'
+      - '<host>'
+
+  # ── .env File Secrets ───────────────────────────────────────────────
+  - id: env-secret
+    name: Secret in .env File
+    severity: high
+    pattern: '(?i)^(?:SECRET|TOKEN|API_KEY|ACCESS_KEY|AUTH|CREDENTIAL|PRIVATE_KEY|PASSWORD|PASSWD)[A-Z_]*\s*=\s*["\u0027]?([^\s"''\u0027#]{8,})["\u0027]?'
+    entropy_threshold: 3.5
+    description: High-value secrets defined in environment variable files.
+    false_positive_filters:
+      - 'your[_-]?(?:secret|token|key)'
+      - 'TODO'
+      - 'CHANGEME'
+      - 'xxx+'
+      - 'placeholder'
+      - '\$\{'
+      - '\{\{'
+
+  # ── Additional High-Value Targets ───────────────────────────────────
+  - id: google-api-key
+    name: Google API Key
+    severity: high
+    pattern: 'AIza[A-Za-z0-9_\-]{35}'
+    description: Google Cloud API keys.
+
+  - id: stripe-secret-key
+    name: Stripe Secret Key
+    severity: critical
+    pattern: '(?:sk_live|sk_test)_[A-Za-z0-9]{20,}'
+    description: Stripe API secret keys.
+
+  - id: twilio-api-key
+    name: Twilio API Key
+    severity: high
+    pattern: 'SK[a-f0-9]{32}'
+    entropy_threshold: 3.5
+    description: Twilio API keys starting with SK.
+
+  - id: sendgrid-api-key
+    name: SendGrid API Key
+    severity: high
+    pattern: 'SG\.[A-Za-z0-9_\-]{22}\.[A-Za-z0-9_\-]{43}'
+    description: SendGrid API keys.
+
+  - id: heroku-api-key
+    name: Heroku API Key
+    severity: high
+    pattern: '(?i)heroku.*[=:]\s*["\u0027]?[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}["\u0027]?'
+    description: Heroku API keys (UUID format).
