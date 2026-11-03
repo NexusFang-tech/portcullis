@@ -3,7 +3,7 @@ rules:
   - id: aws-access-key
     name: AWS Access Key ID
     severity: critical
-    pattern: '(?:^|[^A-Za-z0-9/+=])(?:AKIA|ABIA|ACCA|ASIA)[A-Z0-9]{16}(?:[^A-Za-z0-9/+=]|$)'
+    pattern: '(?:^|[^A-Za-z0-9/+])((?:AKIA|ABIA|ACCA|ASIA)[A-Z0-9]{16})(?:[^A-Za-z0-9/+=]|$)'
     description: AWS access key IDs start with AKIA, ABIA, ACCA, or ASIA followed by 16 uppercase alphanumeric characters.
     false_positive_filters:
       - 'AKIAIOSFODNN7EXAMPLE'

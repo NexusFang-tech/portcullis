@@ -33,6 +33,13 @@ class TestBuiltinDetection:
         findings = self._scan("aws_key = AKIA1234567890ABCDEF")
         assert any(f.rule_id == "aws-access-key" for f in findings)
 
+    def test_aws_access_key_in_env_assignment(self):
+        """Regression: a key directly after '=' (the usual .env format) was missed."""
+        findings = self._scan("AWS_KEY=AKIA1234567890ABCDEF")
+        hits = [f for f in findings if f.rule_id == "aws-access-key"]
+        assert len(hits) == 1
+        assert hits[0].matched_text == "AKIA1234567890ABCDEF"
+
     def test_aws_example_key_filtered(self):
         findings = self._scan("aws_key = AKIAIOSFODNN7EXAMPLE")
         aws_findings = [f for f in findings if f.rule_id == "aws-access-key"]

@@ -1,5 +1,9 @@
 # Portcullis
 
+[![CI](https://github.com/NexusFang-tech/portcullis/actions/workflows/ci.yml/badge.svg)](https://github.com/NexusFang-tech/portcullis/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+**[Try it in your browser](https://nexusfang-tech.github.io/labs/portcullis/)**: paste text and scan it with the same rule set. Nothing leaves the page.
+
 A secrets and credential scanner for git repositories and local file trees.
 
 Portcullis detects hardcoded secrets, API keys, private keys, and other sensitive credentials in your source code — both in the working tree and buried in git history.
@@ -12,7 +16,7 @@ Portcullis detects hardcoded secrets, API keys, private keys, and other sensitiv
 
 ```bash
 # Clone and install in development mode
-git clone https://github.com/yourorg/portcullis.git
+git clone https://github.com/NexusFang-tech/portcullis.git
 cd portcullis
 pip install -e ".[dev]"
 ```

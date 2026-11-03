@@ -9,7 +9,7 @@ description = "A secrets and credential scanner for git repositories and local f
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
-authors = [{ name = "portcullis contributors" }]
+authors = [{ name = "Matt Keith" }]
 dependencies = [
     "gitpython>=3.1",
     "pyyaml>=6.0",
